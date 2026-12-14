@@ -39,6 +39,17 @@ jobs:
               p=Path(name); assert not p.is_absolute() and '..' not in p.parts
               p.unlink()
           PY
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('public/2-fuel-run-garage-v84.html')
+          h=p.read_text()
+          old1='<div id="garageGrid" class="garage-grid"></div>'
+          new1='<div id="garageGrid" class="garage-grid"><p class="garage-loading" style="grid-column:1/-1;margin:18px 0;text-align:center;opacity:.85">Loading cars… the first download is about 14 MB and can take a minute on school Wi-Fi. Start drive turns on by itself when ready.</p></div>'
+          old2='<button id="beginRun" type="button">Start drive</button>'
+          new2='<button id="beginRun" type="button" disabled>Loading…</button>'
+          assert h.count(old1)==1 and h.count(old2)==1, 'garage markup changed; re-check patch targets'
+          p.write_text(h.replace(old1,new1).replace(old2,new2))
+          PY
           npm ci --no-audit --no-fund
           npm run build -- --base=/play-school-staging/
           if grep -RIlE 'xjqdwehwdkscticckjwo|sb_(secret|publishable)_[a-zA-Z0-9_-]+|BEGIN [A-Z ]*PRIVATE KEY' dist; then
